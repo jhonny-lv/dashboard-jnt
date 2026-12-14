@@ -1,10 +1,7 @@
 """
 Screenshot halaman "每日概览 / Daily Overview" dashboard, lalu kirim ke grup Feishu lewat bot aplikasi.
 
-Yang dikirim ke grup:
-  1. Teks: judul + jam + link dashboard
-  2. Gambar (preview cepat di chat)
-  3. File PNG asli resolusi HD (tidak dikompres Feishu, tajam saat di-zoom)
+Yang dikirim ke grup: hanya foto screenshot HD (tanpa teks, tanpa file).
 
 Mode (env MODE):
   send        -> ambil screenshot dan kirim ke grup (default)
@@ -190,25 +187,16 @@ def main():
     waktu = datetime.now(WIB)
     path = f"Daily_Overview_{waktu.strftime('%Y-%m-%d_%H%M')}.png"
     mb = ambil_screenshot(path)
-    if mb > BATAS_FILE_MB:
-        stop(f"Screenshot {mb:.1f} MB, melebihi batas Feishu {BATAS_FILE_MB} MB. Turunkan SCALE.")
+    if mb > BATAS_GAMBAR_MB:
+        stop(f"Screenshot {mb:.1f} MB, melebihi batas gambar Feishu {BATAS_GAMBAR_MB} MB. Turunkan SCALE.")
 
     token = ambil_token()
-    image_key = upload_gambar(token, path) if mb <= BATAS_GAMBAR_MB else None
-    file_key = upload_file(token, path)
+    image_key = upload_gambar(token, path)
 
-    teks = (f"📊 每日概览 · Daily Overview\n"
-            f"🕒 {waktu.strftime('%d/%m/%Y %H:%M')} WIB\n"
-            f"🔗 {DASHBOARD_URL}\n"
-            f"📎 原图高清文件见下方 / File HD asli di bawah")
-
+    # Hanya kirim foto, tanpa teks dan tanpa file
     for chat_id in CHAT_IDS:
-        kirim(token, chat_id, "text", {"text": teks})
-        if image_key:
-            kirim(token, chat_id, "image", {"image_key": image_key})
-        kirim(token, chat_id, "file", {"file_key": file_key})
+        kirim(token, chat_id, "image", {"image_key": image_key})
         print(f"Terkirim ke {chat_id}")
-
 
 if __name__ == "__main__":
     main()
