@@ -421,7 +421,7 @@ function fillv(){var vs={};rows(R.sla,1).forEach(function(r){if(r[4])vs[r[4]]=1}
 function render(force){fillv();if(tab===3)fixLo();var fn=[sla,truck,fc,lof,inv,pc,lcl,ov,rpt,dov];for(var i=0;i<10;i++){var e=document.getElementById("p"+i);e.className="pg"+(i===tab?" on":"");if(i===tab){var h;try{h=fn[i]()}catch(x){h='<div class="msg">Could not read data for this tab: '+esc(x.message)+'</div>'}if(force||e.__h!==h){e.__h=h;e.innerHTML=h}}}
 document.getElementById("ttl").textContent=TABS[tab];var dvx=tab===9;document.getElementById("hi").style.display=dvx?"none":"";document.querySelector(".sub").style.display=dvx?"none":"";document.querySelectorAll(".bar>label:nth-of-type(-n+2),.bar>.dt").forEach(function(e){e.style.display=dvx?"none":""});document.getElementById("ttl").style.display=(tab===7||tab===9)?"none":"";document.getElementById("vw").style.display=[0,1,3,4].indexOf(tab)>=0?"":"none";document.getElementById("jw").style.display=tab===1?"":"none";document.getElementById("sw").style.display=tab===4?"":"none";
 document.querySelectorAll("#nav button").forEach(function(b,i){b.className=+b.getAttribute("data-i")===tab?"on":""});grow();tl()}
-document.getElementById("nav").innerHTML=[7,9,0,1,2,3,4,5,6,8].map(function(i){return '<button data-i="'+i+'">'+TABS[i]+'</button>'}).join("");
+document.getElementById("nav").innerHTML=[7,9,0,1,2,3,4,5,6].map(function(i){return '<button data-i="'+i+'">'+TABS[i]+'</button>'}).join("");
 var DSV={};
 function dset(a,b){document.getElementById("d1").value=a;document.getElementById("d2").value=b;["d1","d2"].forEach(function(id){var v=document.getElementById(id).value;document.getElementById(id+"t").value=v?v.slice(8,10)+"/"+v.slice(5,7)+"/"+v.slice(0,4):""})}
 function dgrp(t){return t===2||t===3||t===8?t:0}
