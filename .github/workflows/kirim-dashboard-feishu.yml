@@ -1,0 +1,59 @@
+name: Kirim Daily Overview ke Feishu
+
+on:
+  schedule:
+    # Jam di sini memakai UTC (WIB = UTC + 7).
+    # Mulai 10:40 UTC = 17:40 WIB, lalu script menunggu sampai tepat 18:00 WIB
+    # (jadwal GitHub sering telat beberapa menit, jadi dimulai lebih awal).
+    - cron: "40 10 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "send = kirim sekarang, list-chats = cari CHAT_ID grup"
+        required: true
+        default: "send"
+        type: choice
+        options:
+          - send
+          - list-chats
+
+jobs:
+  kirim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang Playwright + font Mandarin
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          pip install playwright requests
+          python -m playwright install --with-deps chromium
+
+      - name: Screenshot & kirim ke Feishu
+        env:
+          MODE: ${{ inputs.mode || 'send' }}
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          FEISHU_CHAT_ID: ${{ secrets.FEISHU_CHAT_ID }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+          LANG_DASH: zh
+          THEME: light
+          SCALE: "3"
+          # Hanya saat jadwal otomatis: tunggu sampai tepat 18:00 WIB
+          TUNGGU_SAMPAI: ${{ github.event_name == 'schedule' && '18:00' || '' }}
+        run: python scripts/kirim_screenshot_feishu.py
+
+      - name: Simpan screenshot (untuk dicek)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-overview
+          path: Daily_Overview_*.png
+          if-no-files-found: ignore
+          retention-days: 7
